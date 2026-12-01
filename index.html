@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packet Tracer topshiriqlari — FHRP: HSRP, VRRP va GLBP (Redundancy &amp; Load Balancing)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>/* Layout: bitta o'qish ustuni — nazariya, 1-qism shart kartalari, ma'lumotnoma, 2-qism raqamlangan qadamlar */
+:root{
+  --bg:#F2F4F7; --paper:#FFFFFF; --ink:#152130; --muted:#586676; --line:#D6DDE5;
+  --navy:#0F3C68; --navy-soft:#E3ECF6; --copper:#B85A14; --copper-soft:#FBEBDD;
+  --ok:#1C7347; --ok-soft:#E1F2E8; --bad:#AE2A20; --bad-soft:#FDECEC;
+  --term-bg:#0E1620; --term-fg:#D5DFE9; --term-dim:#8394A6; --term-ok:#6FD49B; --term-hi:#F2B36B; --term-bad:#FF8F84;
+  --f-display:"Archivo","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",Consolas,ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0D131A; --paper:#141D27; --ink:#E3E9EF; --muted:#94A3B3; --line:#263443;
+  --navy:#86B6E6; --navy-soft:#16283B; --copper:#E8924D; --copper-soft:#3A2414;
+  --ok:#5CC48C; --ok-soft:#12301F; --bad:#F27E73; --bad-soft:#381918; --term-bg:#070B10; color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--f-body)}
+.wrap{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,h4{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.2}
+h2{font-size:clamp(26px,4vw,34px);font-weight:800;letter-spacing:-.01em;margin-top:8px}
+code{font-family:var(--f-mono);font-size:.88em;background:var(--navy-soft);color:var(--navy);padding:1px 6px;border-radius:4px}
+b{font-weight:600}
+a{color:var(--navy)}
+kbd{display:inline-block;font:600 12.5px/1 var(--f-mono);padding:4px 7px;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;background:var(--paper);color:var(--ink);white-space:nowrap}
+.kp{margin:0 3px;color:var(--muted);font-weight:600}
+:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+
+header{padding-block:40px 24px}
+.eyebrow{font:600 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--copper)}
+header h1{font-size:clamp(32px,6vw,50px);font-weight:800;letter-spacing:-.02em;margin-top:12px}
+.lede{max-width:66ch;color:var(--muted);margin:12px 0 0;font-size:17px}
+
+nav{position:sticky;top:0;z-index:5;background:var(--paper);border-block:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:7px;scrollbar-width:none}
+nav a{flex:none;display:flex;gap:7px;align-items:center;text-decoration:none;color:var(--ink);font:500 14px/1 var(--f-body);padding:9px 11px;border-radius:8px}
+nav a:hover{background:var(--navy-soft)}
+nav .n{font:600 12px/1 var(--f-mono);color:var(--navy)}
+nav .c{font:400 11px/1 var(--f-mono);color:var(--muted)}
+nav a.ok .c{color:var(--ok)}
+
+section{padding-block:40px;border-bottom:1px solid var(--line);scroll-margin-top:56px}
+.intro{max-width:68ch;margin:12px 0 0}
+.hint{font-size:14.5px;color:var(--muted);margin:10px 0 0}
+.lbl{font:600 12px/1 var(--f-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:26px 0 10px}
+
+.map{margin-top:16px;border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:12px;display:flex;flex-direction:column;gap:10px;overflow-x:auto}
+.mrow{display:flex;gap:6px;align-items:center;min-width:600px}
+.ml{width:130px;flex:none;font:600 12px/1.3 var(--f-mono);color:var(--muted)}
+.ml small{font-weight:400}
+.ic{width:72px;height:54px;flex:none;border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 14px/1 var(--f-mono);color:var(--muted)}
+.ic small{font:500 10px/1.2 var(--f-body);margin-top:4px;text-align:center}
+.ic.on{border:2px solid var(--navy);background:var(--navy-soft);color:var(--navy)}
+.ic.y{color:var(--copper)}
+.md{width:60px;flex:none;text-align:center;font:500 12px/1 var(--f-mono);padding:10px 0;border-radius:8px;color:var(--muted);border:1px solid var(--line)}
+.md.on{border:2px solid var(--navy);background:var(--navy-soft);color:var(--navy);font-weight:600}
+
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:480px}
+th{text-align:left;font:600 11px/1.3 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:9px 12px;border-bottom:1px solid var(--line)}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.m{font-family:var(--f-mono);font-size:13.5px;font-variant-numeric:tabular-nums}
+td.typed{font-family:var(--f-mono);font-size:13.5px;color:var(--navy);font-weight:600;white-space:nowrap}
+td.out{font-family:var(--f-mono);font-size:13px;color:var(--muted);white-space:nowrap}
+td input{width:17px;height:17px;margin:2px 0 0;accent-color:var(--ok)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:18px}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.box h3{font:600 15.5px/1.3 var(--f-body);margin-bottom:6px}
+.box p{margin:0;font-size:15px}
+
+.theory-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-top:18px}
+.theory-card h3{font-size:21px;font-weight:800;color:var(--navy);margin-bottom:8px}
+.theory-card p{margin:8px 0 0}
+.theory-card ul,.theory-card ol{margin:10px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:5px}
+.diagram-box{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;overflow-x:auto;color-scheme:light}
+.diagram-box svg{display:block;width:100%;min-width:580px;height:auto}
+.warn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin-top:14px}
+.warn{background:var(--bad-soft);border-left:4px solid var(--bad);border-radius:8px;padding:12px 14px;font-size:14.5px}
+.warn b{display:block;color:var(--bad);margin-bottom:4px}
+
+.note-box{margin-top:14px;background:var(--navy-soft);border-left:4px solid var(--navy);border-radius:8px;padding:12px 14px;font-size:14.5px}
+.note-box b{display:block;color:var(--navy);margin-bottom:4px}
+
+.cards{display:flex;flex-direction:column;gap:22px;margin-top:22px}
+.tcard{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px 22px;scroll-margin-top:60px}
+.tcard .tw{background:var(--bg)}
+.tc-h{display:flex;gap:14px;align-items:flex-start}
+.tnum{flex:none;width:40px;height:40px;border-radius:10px;background:var(--navy);color:var(--paper);font:800 20px/40px var(--f-display);text-align:center}
+.tc-h h3{font-size:22px;font-weight:800}
+.pill{display:inline-block;margin-top:6px;font:500 12px/1 var(--f-mono);padding:5px 9px;border-radius:999px;background:var(--navy-soft);color:var(--navy)}
+.goal{margin:14px 0 0;max-width:68ch}
+ul.req{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.res-go{background:var(--ok)!important;margin-left:6px}
+.go-btn{display:inline-block;margin-top:18px;font:600 14px/1 var(--f-body);text-decoration:none;color:var(--paper);background:var(--navy);padding:11px 16px;border-radius:8px}
+.back{margin:6px 0 0;font-size:14.5px}
+
+.progress{position:relative;margin-top:16px;height:24px;border-radius:6px;background:var(--line);overflow:hidden}
+.progress i{position:absolute;inset:0 auto 0 0;width:0;background:var(--ok);transition:width .2s}
+.progress span{position:relative;display:block;text-align:center;font:600 12px/24px var(--f-mono);color:var(--ink)}
+
+ol.steps{list-style:none;padding:0;margin:24px 0 0;display:flex;flex-direction:column;gap:18px}
+.step{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.step.is-done{border-color:var(--ok)}
+.st-h{display:flex;gap:12px;align-items:center}
+.sn{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--navy);color:var(--navy);font:700 14px/28px var(--f-mono);text-align:center}
+.step.is-done .sn{background:var(--ok);border-color:var(--ok);color:var(--paper)}
+.st-h h4{font:600 18px/1.3 var(--f-body)}
+.st-b{margin-top:12px;min-width:0}
+.st-b>p{margin:8px 0 0}
+.st-b .tw{margin-top:10px;background:var(--bg)}
+label.done{display:flex;gap:8px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font:500 14px var(--f-body);color:var(--muted);cursor:pointer}
+label.done input{width:18px;height:18px;accent-color:var(--ok)}
+
+.call{border:1.5px solid var(--navy);border-radius:10px;padding:12px 14px;background:var(--navy-soft)}
+.call-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px}
+.ico{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:28px;padding:0 6px;border-radius:6px;background:var(--navy);color:var(--paper);font:700 12px/1 var(--f-mono)}
+
+.where{margin-top:12px;border-left:3px solid var(--copper);padding:2px 0 2px 12px}
+.where-l{font:600 11.5px/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--copper);margin-bottom:4px}
+.where p{margin:4px 0 0}
+.tabsm{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.tabsm .tb{font:500 13px/1 var(--f-body);padding:7px 10px;border:1px solid var(--line);border-radius:6px;color:var(--muted);background:var(--paper)}
+.tabsm .tb.on{border:2px solid var(--copper);color:var(--copper);background:var(--copper-soft);font-weight:600}
+
+footer{padding-block:36px 60px;color:var(--muted);font-size:15px}
+@media (max-width:560px){.tcard,.step,.theory-card{padding:14px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.progress i{transition:none}}
+
+/* Natija oynalari — Packet Tracer ko'rinishi (doim och rangda, ekran surati kabi) */
+.res-link{margin-left:10px}
+.result{margin-top:34px;background:var(--paper);border:2px solid var(--ok);border-radius:16px;padding:20px 22px;scroll-margin-top:60px}
+.res-top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.res-badge{font:600 12px/1 var(--f-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--paper);background:var(--ok);padding:7px 10px;border-radius:6px}
+.result h3{font-size:22px;font-weight:800}
+.result>p{margin:10px 0 0;max-width:68ch}
+.ptw,.dw{color:#1b1f24;font:12.5px/1.35 "Segoe UI",Arial,sans-serif;color-scheme:light}
+.ptw{margin:16px 0 0;border:1px solid #8f99a4;border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 10px 28px rgba(10,20,30,.14)}
+.ptw-title{display:flex;align-items:center;gap:8px;background:#1f2a36;color:#e8edf2;padding:7px 10px}
+.ptw-title .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptw-logo{flex:none;width:14px;height:14px;border-radius:3px;background:linear-gradient(135deg,#25a9df,#0b5f8a)}
+.ptw-ctl{flex:none;letter-spacing:9px;color:#9fb0c0}
+.ptw-menu{display:flex;gap:14px;padding:5px 10px;background:#f3f4f6;border-bottom:1px solid #d6d9de;overflow:hidden;white-space:nowrap;color:#333}
+.ptw-tabs{display:flex;align-items:flex-end;gap:2px;padding:5px 8px 0;background:#e6e9ed;border-bottom:1px solid #c3c9d0}
+.ptw-tabs span{padding:4px 12px;border:1px solid #c3c9d0;border-bottom:0;border-radius:4px 4px 0 0;background:#d9dee4;color:#555}
+.ptw-tabs span.on{background:#fff;color:#111;font-weight:600}
+.ptw-tabs span.xy{margin-left:auto;border:0;background:none;font:11px/1 Consolas,monospace;color:#777;padding-bottom:6px}
+.ptw-canvas{background:#fff;border-bottom:1px solid #c3c9d0;overflow-x:auto}
+.ptw-canvas svg{display:block;width:100%;min-width:600px;height:auto}
+.ptw-bot{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:6px 10px;background:#f3f4f6;color:#333}
+.ptw-bot .time{font-family:Consolas,monospace}
+.ptw-bot .mode{display:flex;gap:2px}
+.ptw-bot .mode span{padding:3px 8px;border:1px solid #c3c9d0;border-radius:4px;background:#e6e9ed}
+.ptw-bot .mode span.on{background:#fff;font-weight:600;border-color:#8f99a4}
+.ptw-bot .st{margin-left:auto;color:#1a7f37;font-weight:600}
+ol.rs{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-direction:column;gap:20px}
+.rs-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.rn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ok);color:var(--paper);font:700 13px/28px var(--f-mono);text-align:center}
+.rs-h b{font-size:16px}
+.rs-h .when{font:500 12px/1 var(--f-mono);color:var(--ok);background:var(--ok-soft);padding:5px 8px;border-radius:999px}
+.rs-c{margin:6px 0 0 38px;font-size:14.5px;color:var(--muted)}
+.dw{margin:10px 0 0;border:1px solid #8f99a4;border-radius:8px;overflow:hidden;background:#eef0f2;box-shadow:0 6px 18px rgba(10,20,30,.10)}
+.dw-t{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#dfe3e8;border-bottom:1px solid #c3c9d0;font-weight:600}
+.dw-t .x{margin-left:auto;color:#666;font-weight:400}
+.dw-tabs{display:flex;flex-wrap:wrap;gap:2px;padding:6px 8px 0;border-bottom:1px solid #c3c9d0}
+.dw-tabs span{padding:4px 9px;border:1px solid #c3c9d0;border-bottom:0;border-radius:4px 4px 0 0;background:#e3e7eb;color:#555}
+.dw-tabs span.on{background:#fff;color:#111;font-weight:600;border-color:#8f99a4}
+.dw-b{padding:10px;background:#fff}
+.cli-h{text-align:center;font-weight:600;padding:0 0 6px}
+.dw pre{margin:0;padding:10px 12px;overflow-x:auto;font:12px/1.55 Consolas,"JetBrains Mono",monospace}
+.cli pre{border:1px solid #c3c9d0;background:#fff;color:#111}
+.cli mark{background:#fff0a0;color:#111;font-weight:700;padding:0 1px}
+.cli-btn{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}
+.cli-btn span{padding:3px 12px;border:1px solid #9aa3ad;border-radius:3px;background:#eef0f2}
+.sub{border:1px solid #8f99a4;border-radius:6px;overflow:hidden}
+.sub-t{display:flex;align-items:center;background:#2c6cb0;color:#fff;padding:5px 9px;font-weight:600}
+.sub-t .x{margin-left:auto;font-weight:400}
+.sub-b{padding:10px 12px;background:#fff}
+.cmd pre{background:#0c0c0c;color:#e6e6e6}
+.cmd pre .p{color:#9aa6b2}
+@media (max-width:560px){.result{padding:14px}.rs-c{margin-left:0}.ptw-menu span:nth-child(n+5){display:none}}
+
+.toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px;margin-top:20px}
+.toc a{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.toc a:hover{border-color:var(--navy)}
+.toc .tnum{width:36px;height:36px;font-size:17px;line-height:36px}
+.toc b{display:block;font-size:15px;line-height:1.3}
+.toc small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.lv{display:inline-block;font:600 11px/1 var(--f-mono);padding:3px 6px;border-radius:4px;margin-left:4px;vertical-align:1px}
+.lv.e{background:var(--ok-soft);color:var(--ok)}.lv.m{background:var(--navy-soft);color:var(--navy)}.lv.h{background:var(--copper-soft);color:var(--copper)}
+.fact code,.req code,.hint code{overflow-wrap:anywhere}
+.fact{margin-top:18px;display:flex;gap:10px;align-items:flex-start;background:var(--copper-soft);border-radius:10px;padding:10px 14px;font-size:15px}
+.fact-l{flex:none;font:600 11.5px/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--paper);background:var(--copper);padding:5px 8px;border-radius:5px;margin-top:2px}
+</style></head><body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="ic-router" viewBox="-30 -22 60 44" overflow="visible">
+ <ellipse cx="0" cy="7" rx="26" ry="9" fill="#1b5ea6"/>
+ <rect x="-26" y="-6" width="52" height="13" fill="#2a74c4"/>
+ <ellipse cx="0" cy="-6" rx="26" ry="9" fill="#5aa0e6" stroke="#1b5ea6" stroke-width="1"/>
+ <g stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"><path d="M-3-4L-15-1M3-8L15-11M-3-9L-10-12M3-3L10 0"/></g>
+</symbol>
+<symbol id="ic-switch" viewBox="-30 -22 60 44" overflow="visible">
+ <path d="M-26-3L-17-12H29L20-3Z" fill="#5aa0e6" stroke="#1b5ea6"/>
+ <rect x="-26" y="-3" width="46" height="15" fill="#2a74c4" stroke="#1b5ea6"/>
+ <path d="M20-3L29-12V3L20 12Z" fill="#1b5ea6"/>
+ <g stroke="#fff" stroke-width="1.8" stroke-linecap="round" fill="none"><path d="M-12-8H4M0-10L4-8L0-6M16-6H0M4-8"/></g>
+</symbol>
+<symbol id="ic-pc" viewBox="-30 -22 60 44" overflow="visible">
+ <rect x="-18" y="-20" width="36" height="26" rx="2" fill="#d9dde3" stroke="#5f6873"/>
+ <rect x="-14" y="-16" width="28" height="18" fill="#3b82c4"/>
+ <rect x="-4" y="6" width="8" height="5" fill="#9aa1ab"/>
+ <rect x="-15" y="11" width="30" height="6" rx="1.5" fill="#c4c9d0" stroke="#5f6873"/>
+</symbol>
+<symbol id="ic-server" viewBox="-30 -22 60 44" overflow="visible">
+ <rect x="-15" y="-21" width="30" height="40" rx="2.5" fill="#cfd5dd" stroke="#5f6873"/>
+ <rect x="-11" y="-17" width="22" height="5" rx="1" fill="#3b82c4"/>
+ <rect x="-11" y="-9" width="22" height="5" rx="1" fill="#3b82c4"/>
+ <circle cx="-8" cy="3" r="1.8" fill="#22b14c"/>
+ <circle cx="-8" cy="9" r="1.8" fill="#22b14c"/>
+ <line x1="-2" y1="3" x2="10" y2="3" stroke="#5f6873" stroke-width="1.4"/>
+ <line x1="-2" y1="9" x2="10" y2="9" stroke="#5f6873" stroke-width="1.4"/>
+</symbol>
+</defs></svg>
+
+<header><div class="wrap">
+<div class="eyebrow">Cisco Packet Tracer · amaliy mashg'ulot · FHRP &amp; Load Balancing</div>
+<h1>HSRP, VRRP va GLBP: zaxiralash va yuklama taqsimlash</h1>
+<p class="lede">Bu qo'llanmada birinchi pog'ona zaxira protokollari (<b>FHRP</b>) — <b>HSRP</b>, <b>VRRP</b> va <b>GLBP</b> nazariyasi, ularning yuklama taqsimlash (Load Balancing) mexanizmlari hamda <b>1 ta asosiy (Active/Master) va 1 ta zaxira (Standby/Backup)</b> routerli yagona topologiya asosidagi <b>3 ta amaliy topshiriq</b> berilgan.</p>
+</div></header>
+
+<nav aria-label="Bo'limlar"><div class="wrap">
+<a href="#nazariya"><span class="n">N</span>Nazariya</a>
+<a href="#shartlar"><span class="n">I</span>Topshiriqlar ro'yxati</a>
+<a href="#malumotnoma"><span class="n">0</span>Ma'lumotnoma</a>
+<a href="#t1" data-task="t1"><span class="n">1</span>HSRP (MHSRP) <span class="c"></span></a>
+<a href="#t2" data-task="t2"><span class="n">2</span>VRRP (MVRRP) <span class="c"></span></a>
+<a href="#t3" data-task="t3"><span class="n">3</span>GLBP <span class="c"></span></a>
+</div></nav>
+
+<main>
+<!-- ==================== NAZARIYA ==================== -->
+<section id="nazariya"><div class="wrap">
+<div class="eyebrow">Boshlashdan oldin · Nazariy asoslar</div>
+<h2>FHRP protokollari: HSRP, VRRP va GLBP</h2>
+<p class="intro">Amaliy topshiriqlarni bajarishdan oldin Default Gateway zaxiralash muammosi nimadan kelib chiqishi, 3 ta FHRP protokoli qanday ishlashi va 2 ta router o'rtasida yuklama (Load Balancing) qanday taqsimlanishini o'qib chiqing.</p>
+
+<article class="theory-card">
+<h3>1. Nima uchun FHRP (First Hop Redundancy Protocol) kerak?</h3>
+<p>Oddiy tarmoqda har bir kompyuterga faqat <b>bitta Default Gateway</b> IP manzili yoziladi. Agar shu gateway router ishdan chiqsa yoki uning kabeli uzilsa, tarmoqda zaxira router turgan bo'lsa ham kompyuterlar tashqi tarmoqqa chiqa olmaydi — chunki kompyuterlar ARP jadvalidagi eski routerning MAC manziliga paket yuborishda davom etadi.</p>
+<p><b>FHRP</b> bu muammoni <b>Virtual Router (Virtual Gateway)</b> yaratish orqali hal qiladi:</p>
+<ul>
+<li>Ikkita jismoniy router (<b>Router1</b> va <b>Router2</b>) birlashib, kompyuterlarga bitta umumiy <b>Virtual IP (VIP)</b> va <b>Virtual MAC (VMAC)</b> manzilini taqdim etadi.</li>
+<li>Barcha kompyuterlar Default Gateway sifatida jismoniy router IP sini emas, balki aynan <b>Virtual IP</b> ni ko'rsatadi.</li>
+<li>Asosiy router (<b>Active / Master</b>) ishdan chiqsa, zaxira router (<b>Standby / Backup</b>) bir necha soniya ichida Virtual IP va Virtual MAC ni o'z zimmasiga oladi — kompyuterlar esa hech qanday uzilishni sezmaydi.</li>
+</ul>
+</article>
+
+<article class="theory-card">
+<h3>2. Uchta protokolning ishlash tamoyili va Load Balancing usuli</h3>
+<p>2 ta router (1 ta asosiy va 1 ta zaxira) bilan yuklamani taqsimlash (<b>Load Balancing</b>) ikki xil yondashuvda amalga oshiriladi:</p>
+<ul>
+<li><b>HSRP (Hot Standby Router Protocol — Cisco xususiy protokoli):</b> Bitta guruhda faqat 1 ta <b>Active</b> va 1 ta <b>Standby</b> router bo'ladi (bitta guruh ichida load balancing yo'q). Yuklamani taqsimlash uchun <b>Multigroup HSRP (MHSRP)</b> qo'llaniladi: ikkita guruh (masalan, Group 1 va Group 2) tuziladi — Group 1 da <b>R1 Active</b> (R2 Standby), Group 2 da esa <b>R2 Active</b> (R1 Standby) qilinadi. Yarim kompyuterlar 1-virtual gateway'dan, qolgan yarmi 2-virtual gateway'dan foydalanadi.</li>
+<li><b>VRRP (Virtual Router Redundancy Protocol — RFC 5798 ochiq standart):</b> Barcha ishlab chiqaruvchilar (Cisco, Huawei, MikroTik, Juniper) uskunalarida ishlaydi. Bitta <b>Master</b> va bir nechta <b>Backup</b> routerlardan iborat. Yuklama taqsimlash uchun <b>Multigroup VRRP (MVRRP)</b> ishlatiladi: VRID 1 da R1 Master (R2 Backup), VRID 2 da R2 Master (R1 Backup) bo'ladi.</li>
+<li><b>GLBP (Gateway Load Balancing Protocol — Cisco xususiy protokoli):</b> Bitta Virtual IP ortida <b>bir vaqtning o'zida ham redundancy, ham haqiqiy load balancing</b> beradigan yagona FHRP. Bunda bitta <b>AVG</b> (Active Virtual Gateway) tayinlanadi — u kompyuterlarning ARP so'rovlariga navbatma-navbat (<i>Round-Robin</i>) turli <b>AVF</b> (Active Virtual Forwarder) routerlarning Virtual MAC manzillarini beradi. Natijada barcha kompyuterlar bitta Default Gateway IP yozsa ham, trafik R1 va R2 o'rtasida teng taqsimlanadi!</li>
+</ul>
+
+<div class="lbl">HSRP, VRRP va GLBP taqqoslash jadvali</div>
+<div class="tw"><table>
+<tr><th>Mezon</th><th>HSRP</th><th>VRRP</th><th>GLBP</th></tr>
+<tr><td><b>Standart turi</b></td><td>Cisco xususiy (Proprietary)</td><td>Ochiq standart (IETF RFC 5798)</td><td>Cisco xususiy (Proprietary)</td></tr>
+<tr><td><b>Router rollari</b></td><td><b>Active</b> (1 ta) + <b>Standby</b> (1 ta) + Listen</td><td><b>Master</b> (1 ta) + <b>Backup</b> (1+ ta)</td><td><b>AVG</b> (1 ta) + <b>AVF</b> (4 tagacha)</td></tr>
+<tr><td><b>Load Balancing usuli</b></td><td><b>Multigroup (MHSRP):</b> 2 ta guruh va 2 ta Virtual IP kerak</td><td><b>Multigroup (MVRRP):</b> 2 ta guruh va 2 ta Virtual IP kerak</td><td><b>Ichki (Built-in):</b> 1 ta Virtual IP, bir nechta Virtual MAC (Round-Robin)</td></tr>
+<tr><td><b>Virtual MAC formati</b></td><td class="m">0000.0c07.acXX<br><small>(XX = guruh raqami hex)</small></td><td class="m">0000.5e00.01XX<br><small>(XX = VRID hex)</small></td><td class="m">0007.b400.XXYY<br><small>(XX = guruh, YY = AVF)</small></td></tr>
+<tr><td><b>Standart Priority</b></td><td class="m">100</td><td class="m">100</td><td class="m">100</td></tr>
+<tr><td><b>Preempt (qayta egallash)</b></td><td>Standartda <b>o'chiq</b> (<code>standby X preempt</code> yozish shart)</td><td>Standartda <b>yoqiq</b> (<code>vrrp X preempt</code> ixtiyoriy)</td><td>AVG uchun standartda <b>o'chiq</b> (<code>glbp X preempt</code> kerak)</td></tr>
+<tr><td><b>Standart taymerlar</b></td><td>Hello: <b>3 s</b> · Hold: <b>10 s</b></td><td>Advertisement: <b>1 s</b> · Master Down: <b>~3.6 s</b></td><td>Hello: <b>3 s</b> · Hold: <b>10 s</b></td></tr>
+<tr><td><b>Multicast manzili</b></td><td class="m">224.0.0.2 (v1) / 224.0.0.102 (v2)</td><td class="m">224.0.0.18 (IP proto 112)</td><td class="m">224.0.0.102 (UDP 3222)</td></tr>
+</table></div>
+</article>
+
+<article class="theory-card">
+<h3>3. Multigroup (MHSRP / MVRRP) va GLBP o'rtasidagi farq sxemasi</h3>
+<p>Ikkala usulda ham <b>Router1</b> (asosiy) va <b>Router2</b> (zaxira) mavjud, lekin kompyuterlarga beriladigan Virtual IP soni va paketlarning taqsimlanish mexanizmi farq qiladi:</p>
+<div class="diagram-box">
+<svg viewBox="0 0 760 230" role="img" aria-label="MHSRP va GLBP load balancing taqqoslash" font-family="Arial, Helvetica, sans-serif">
+  <!-- Chap panel: MHSRP / MVRRP -->
+  <rect x="12" y="10" width="360" height="210" rx="10" fill="#f7f9fc" stroke="#d6dde5"/>
+  <text x="192" y="31" font-size="12.5" font-weight="700" fill="#0f3c68" text-anchor="middle">1. MHSRP / MVRRP (2 ta Guruh = 2 ta VIP)</text>
+
+  <rect x="44" y="48" width="120" height="46" rx="7" fill="#0f3c68"/>
+  <text x="104" y="67" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">Router1 (.1.2)</text>
+  <text x="104" y="83" font-size="10" fill="#cfe0f3" text-anchor="middle">G1: Active | G2: Standby</text>
+
+  <rect x="220" y="48" width="120" height="46" rx="7" fill="#b85a14"/>
+  <text x="280" y="67" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">Router2 (.1.3)</text>
+  <text x="280" y="83" font-size="10" fill="#fbebdd" text-anchor="middle">G1: Standby | G2: Active</text>
+
+  <rect x="34" y="148" width="140" height="56" rx="7" fill="#e1f2e8" stroke="#1c7347"/>
+  <text x="104" y="167" font-size="11.5" font-weight="700" fill="#1c7347" text-anchor="middle">PC0 (192.168.1.10)</text>
+  <text x="104" y="183" font-size="10.5" fill="#152130" font-family="Consolas,monospace" text-anchor="middle">GW: 192.168.1.1 (G1)</text>
+  <text x="104" y="197" font-size="9.5" fill="#586676" text-anchor="middle">R1 orqali chiqadi</text>
+
+  <rect x="210" y="148" width="140" height="56" rx="7" fill="#fbebdd" stroke="#b85a14"/>
+  <text x="280" y="167" font-size="11.5" font-weight="700" fill="#b85a14" text-anchor="middle">PC1 (192.168.1.11)</text>
+  <text x="280" y="183" font-size="10.5" fill="#152130" font-family="Consolas,monospace" text-anchor="middle">GW: 192.168.1.254 (G2)</text>
+  <text x="280" y="197" font-size="9.5" fill="#586676" text-anchor="middle">R2 orqali chiqadi</text>
+
+  <line x1="104" y1="148" x2="104" y2="97" stroke="#1c7347" stroke-width="2.2"/>
+  <polygon points="104,94 99,103 109,103" fill="#1c7347"/>
+  <line x1="280" y1="148" x2="280" y2="97" stroke="#b85a14" stroke-width="2.2"/>
+  <polygon points="280,94 275,103 285,103" fill="#b85a14"/>
+  <line x1="120" y1="148" x2="262" y2="96" stroke="#94a3b3" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <line x1="264" y1="148" x2="122" y2="96" stroke="#94a3b3" stroke-width="1.3" stroke-dasharray="4 3"/>
+
+  <!-- O'ng panel: GLBP -->
+  <rect x="388" y="10" width="360" height="210" rx="10" fill="#f7f9fc" stroke="#d6dde5"/>
+  <text x="568" y="31" font-size="12.5" font-weight="700" fill="#0f3c68" text-anchor="middle">2. GLBP (1 ta Guruh = 1 ta VIP, 2 ta VMAC)</text>
+
+  <rect x="420" y="48" width="120" height="46" rx="7" fill="#0f3c68"/>
+  <text x="480" y="67" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">Router1 (.1.2)</text>
+  <text x="480" y="83" font-size="10" fill="#cfe0f3" text-anchor="middle">AVG + AVF #1 (.0101)</text>
+
+  <rect x="596" y="48" width="120" height="46" rx="7" fill="#b85a14"/>
+  <text x="656" y="67" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">Router2 (.1.3)</text>
+  <text x="656" y="83" font-size="10" fill="#fbebdd" text-anchor="middle">Standby AVG + AVF #2 (.0102)</text>
+
+  <rect x="410" y="148" width="140" height="56" rx="7" fill="#e1f2e8" stroke="#1c7347"/>
+  <text x="480" y="167" font-size="11.5" font-weight="700" fill="#1c7347" text-anchor="middle">PC0 (192.168.1.10)</text>
+  <text x="480" y="183" font-size="10.5" fill="#152130" font-family="Consolas,monospace" text-anchor="middle">GW: 192.168.1.1</text>
+  <text x="480" y="197" font-size="9.5" fill="#1c7347" text-anchor="middle">ARP → VMAC .0101 (R1)</text>
+
+  <rect x="586" y="148" width="140" height="56" rx="7" fill="#fbebdd" stroke="#b85a14"/>
+  <text x="656" y="167" font-size="11.5" font-weight="700" fill="#b85a14" text-anchor="middle">PC1 (192.168.1.11)</text>
+  <text x="656" y="183" font-size="10.5" fill="#152130" font-family="Consolas,monospace" text-anchor="middle">GW: 192.168.1.1</text>
+  <text x="656" y="197" font-size="9.5" fill="#b85a14" text-anchor="middle">ARP → VMAC .0102 (R2)</text>
+
+  <line x1="480" y1="148" x2="480" y2="97" stroke="#1c7347" stroke-width="2.2"/>
+  <polygon points="480,94 475,103 485,103" fill="#1c7347"/>
+  <line x1="656" y1="148" x2="656" y2="97" stroke="#b85a14" stroke-width="2.2"/>
+  <polygon points="656,94 651,103 661,103" fill="#b85a14"/>
+</svg>
+</div>
+
+<div class="note-box">
+<b>Cisco Packet Tracer dasturi bo'yicha muhim texnik eslatma:</b>
+Cisco Packet Tracer (8.x) simulyatorining Router 2911 / ISR4331 IOS versiyasida <b>HSRP</b> (<code>standby</code> buyruqlari) to'liq ishlaydi. <b>VRRP</b> (<code>vrrp</code>) va <b>GLBP</b> (<code>glbp</code>) buyruqlari esa Cisco'ning haqiqiy IOS / CML / GNS3 muhitida qo'llab-quvvatlanadi, Packet Tracer'ning ba'zi versiyalarida CLI da cheklangan bo'lishi mumkin. Shu sababli ushbu qo'llanmada <b>3 ta protokolning ham to'liq sanoat buyruqlari va tekshirish natijalari</b> keltirilgan: Packet Tracer'da 1-topshiriqni (HSRP Load Balancing) jonli bajarishingiz, 2- va 3-topshiriqlarni esa (VRRP va GLBP) xuddi shu topologiyada IOS buyruqlari bo'yicha o'zlashtirishingiz mumkin.
+</div>
+
+<div class="lbl">Tekshirish buyruqlari va eng ko'p uchraydigan 4 ta xato</div>
+<div class="tw" style="margin-top:10px"><table>
+<tr><th>Protokol</th><th>Tekshirish buyrug'i</th><th>Nimani tekshiradi?</th></tr>
+<tr><td><b>HSRP</b></td><td class="typed">show standby brief</td><td>Har bir guruhda qaysi router <code>Active</code>, qaysi biri <code>Standby</code> va Virtual IP manzilini.</td></tr>
+<tr><td><b>VRRP</b></td><td class="typed">show vrrp brief</td><td>VRID guruhlari, <code>Master</code> / <code>Backup</code> holati, priority va Virtual IP ni.</td></tr>
+<tr><td><b>GLBP</b></td><td class="typed">show glbp brief</td><td><code>AVG</code> (Active) va barcha <code>Fwd</code> (AVF) rollari, Virtual MAC va yuklama usulini.</td></tr>
+<tr><td><b>PC</b></td><td class="typed">arp -a</td><td>Kompyuter Virtual IP ga qaysi routerning Virtual MAC manzilini bog'laganini.</td></tr>
+</table></div>
+<div class="warn-grid">
+<div class="warn"><b>1. <code>preempt</code> buyrug'ini unutish (HSRP / GLBP)</b>Asosiy router qayta yoqilganda priority=150 bo'lsa ham, <code>preempt</code> yozilmasa Active rolini qaytarib olmaydi.</div>
+<div class="warn"><b>2. Virtual IP ni jismoniy IP bilan bir xil qo'yish</b>HSRP va GLBP da Virtual IP (masalan <code>.1.1</code>) routerlarning jismoniy IP sidan (<code>.1.2</code>, <code>.1.3</code>) farqli bo'lishi shart.</div>
+<div class="warn"><b>3. PC'ga jismoniy router IP sini yozish</b>PC'da Default Gateway sifatida <code>.1.2</code> yozilsa, R1 o'chganda R2 ga o'tmaydi — faqat Virtual IP yozilishi kerak.</div>
+<div class="warn"><b>4. Guruh raqami mos kelmasligi</b>R1 va R2 bitta guruhda ishlashi uchun ikkalasida ham guruh raqami (masalan <code>1</code> va <code>2</code>) bir xil bo'lishi shart.</div>
+</div>
+</article>
+</div></section>
+
+<!-- ==================== 1-QISM: TOPSHIRIQLAR RO'YXATI ==================== -->
+<section id="shartlar"><div class="wrap">
+<div class="eyebrow">1-qism</div><h2>Topshiriqlar ro'yxati</h2>
+<p class="intro">Barcha 3 ta topshiriq <b>aynan bitta yagona topologiya</b> asosida quriladi: <b>1 ta asosiy router (Router1)</b>, <b>1 ta zaxira router (Router2)</b>, <b>1 ta Switch0</b>, <b>2 ta kompyuter (PC0, PC1)</b> va tashqi tarmoqni ifodalovchi <b>Server0 (8.8.8.8)</b>.</p>
+<div class="toc">
+<a href="#t1-shart"><span class="tnum">1</span><span><b>HSRP Load Balancing (MHSRP)</b><small>standby 1 &amp; standby 2<span class="lv e">Packet Tracer</span></small></span></a>
+<a href="#t2-shart"><span class="tnum">2</span><span><b>VRRP Load Balancing (MVRRP)</b><small>vrrp 1 &amp; vrrp 2<span class="lv m">IOS Standart</span></small></span></a>
+<a href="#t3-shart"><span class="tnum">3</span><span><b>GLBP Load Balancing (AVG/AVF)</b><small>glbp 1 load-balancing<span class="lv h">IOS Cisco</span></small></span></a>
+</div>
+
+<div class="cards">
+<!-- TOPSHIRIQ 1 SHART: HSRP -->
+<article class="tcard" id="t1-shart">
+<div class="tc-h"><span class="tnum">1</span><div><h3>HSRP Load Balancing (Multigroup HSRP)</h3><span class="pill">~25 daqiqa · Packet Tracer'da to'liq ishlaydi</span></div></div>
+<p class="goal"><b>Maqsad.</b> <b>Router1</b> (asosiy) va <b>Router2</b> (zaxira) o'rtasida 2 ta HSRP guruhi (<b>Group 1</b> va <b>Group 2</b>) yarating. Group 1 da Router1 Active (<code>192.168.1.1</code>), Group 2 da esa Router2 Active (<code>192.168.1.254</code>) bo'lsin. PC0 1-guruhdan, PC1 esa 2-guruhdan chiqib yuklamani teng taqsimlasin va biror router o'chganda avtomatik zaxiralash (failover) ishlashini tekshiring.</p>
+<div class="lbl">Kerakli qurilmalar</div>
+<div class="tw"><table><tr><th>Qurilma</th><th>Model</th><th>Soni</th><th>Vazifasi</th></tr>
+<tr><td>Router</td><td class="m">2911</td><td class="m">2</td><td><b>Router1</b> (G1 Active, G2 Standby) · <b>Router2</b> (G2 Active, G1 Standby)</td></tr>
+<tr><td>Switch</td><td class="m">2960</td><td class="m">1</td><td><b>Switch0</b> (ichki LAN kommutatori)</td></tr>
+<tr><td>Kompyuter</td><td class="m">PC</td><td class="m">2</td><td><b>PC0</b> (GW: <code>.1.1</code>) · <b>PC1</b> (GW: <code>.1.254</code>)</td></tr>
+<tr><td>Server</td><td class="m">Server-PT</td><td class="m">1</td><td><b>Server0</b> (Tashqi Internet serveri: <code>8.8.8.8</code>)</td></tr></table></div>
+<div class="lbl">IP manzillar va HSRP guruhlar jadvali</div>
+<div class="tw"><table><tr><th>Qurilma</th><th>Interfeys</th><th>IP manzil / Mask</th><th>HSRP sozlamasi</th></tr>
+<tr><td><b>Router1</b></td><td class="m">Gig0/0 (LAN)</td><td class="m">192.168.1.2 /24</td><td><b>G1:</b> VIP <code>192.168.1.1</code>, Prio <code>150</code>, <code>preempt</code> (Active)<br><b>G2:</b> VIP <code>192.168.1.254</code>, Prio <code>100</code> (Standby)</td></tr>
+<tr><td><b>Router1</b></td><td class="m">Gig0/1 (WAN)</td><td class="m">10.0.1.1 /30</td><td>Static route: <code>8.8.8.0/24 → 10.0.1.2</code></td></tr>
+<tr><td><b>Router2</b></td><td class="m">Gig0/0 (LAN)</td><td class="m">192.168.1.3 /24</td><td><b>G1:</b> VIP <code>192.168.1.1</code>, Prio <code>100</code> (Standby)<br><b>G2:</b> VIP <code>192.168.1.254</code>, Prio <code>150</code>, <code>preempt</code> (Active)</td></tr>
+<tr><td><b>Router2</b></td><td class="m">Gig0/1 (WAN)</td><td class="m">10.0.2.1 /30</td><td>Static route: <code>8.8.8.0/24 → 10.0.2.2</code></td></tr>
+<tr><td><b>PC0</b></td><td class="m">FastEthernet0</td><td class="m">192.168.1.10 /24</td><td>Default Gateway: <code>192.168.1.1</code> (Group 1)</td></tr>
+<tr><td><b>PC1</b></td><td class="m">FastEthernet0</td><td class="m">192.168.1.11 /24</td><td>Default Gateway: <code>192.168.1.254</code> (Group 2)</td></tr>
+<tr><td><b>Server0</b></td><td class="m">FastEthernet0</td><td class="m">8.8.8.8 /24</td><td>Gateway: <code>8.8.8.1</code> (yoki WAN marshruti)</td></tr></table></div>
+<div class="lbl">Talablar (bajarilgach tekshiriladi)</div>
+<ul class="req">
+<li><code>show standby brief</code> da Group 1 uchun R1 <code>Active</code>, Group 2 uchun R2 <code>Active</code> ko'rinadi.</li>
+<li><code>tracert 8.8.8.8</code> da PC0 <code>192.168.1.2</code> (R1) orqali, PC1 esa <code>192.168.1.3</code> (R2) orqali boradi.</li>
+<li>Router1 <code>Gig0/0</code> o'chirilganda (<code>shutdown</code>), PC0 ham avtomatik ravishda R2 orqali <code>8.8.8.8</code> ga chiqadi.</li>
+</ul>
+<a class="go-btn" href="#t1">Bajarish ketma-ketligiga o'tish →</a> <a class="go-btn res-go" href="#t1-natija">Natija oynasini ko'rish</a>
+</article>
+
+<!-- TOPSHIRIQ 2 SHART: VRRP -->
+<article class="tcard" id="t2-shart">
+<div class="tc-h"><span class="tnum">2</span><div><h3>VRRP Load Balancing (Multigroup VRRP)</h3><span class="pill">~20 daqiqa · Ochiq standart (RFC 5798)</span></div></div>
+<p class="goal"><b>Maqsad.</b> Aynan shu <b>Router1</b> va <b>Router2</b> topologiyasida HSRP o'rniga <b>VRRP</b> protokolini sozlang. <b>VRID 1</b> (<code>192.168.1.1</code>) da Router1 Master, <b>VRID 2</b> (<code>192.168.1.254</code>) da Router2 Master bo'lsin. VRRP da <code>preempt</code> standart holatda yoqiq ekanini va Virtual MAC <code>0000.5e00.01xx</code> formatida shakllanishini tekshiring.</p>
+<div class="lbl">VRRP guruhlar taqsimoti</div>
+<div class="tw"><table><tr><th>Router</th><th>Interfeys</th><th>VRID 1 (VIP: 192.168.1.1)</th><th>VRID 2 (VIP: 192.168.1.254)</th></tr>
+<tr><td><b>Router1</b></td><td class="m">Gig0/0 (192.168.1.2)</td><td><b>Master</b> (Priority <code>150</code>)</td><td><b>Backup</b> (Priority <code>100</code>)</td></tr>
+<tr><td><b>Router2</b></td><td class="m">Gig0/0 (192.168.1.3)</td><td><b>Backup</b> (Priority <code>100</code>)</td><td><b>Master</b> (Priority <code>150</code>)</td></tr></table></div>
+<div class="lbl">Talablar</div>
+<ul class="req">
+<li><code>show vrrp brief</code> da VRID 1 R1 da <code>Master</code>, VRID 2 R2 da <code>Master</code> holatida.</li>
+<li>PC0 (GW <code>.1.1</code>) R1 orqali, PC1 (GW <code>.1.254</code>) R2 orqali tashqi tarmoqqa chiqadi.</li>
+</ul>
+<a class="go-btn" href="#t2">Bajarish ketma-ketligiga o'tish →</a> <a class="go-btn res-go" href="#t2-natija">Natija oynasini ko'rish</a>
+</article>
+
+<!-- TOPSHIRIQ 3 SHART: GLBP -->
+<article class="tcard" id="t3-shart">
+<div class="tc-h"><span class="tnum">3</span><div><h3>GLBP Load Balancing (Bitta Virtual IP, Round-Robin)</h3><span class="pill">~20 daqiqa · Haqiqiy Gateway Load Balancing</span></div></div>
+<p class="goal"><b>Maqsad.</b> MHSRP va MVRRP dan farqli o'laroq, <b>GLBP</b> da ikkala kompyuterga ham <b>bitta umumiy Default Gateway (<code>192.168.1.1</code>)</b> bering. <b>Router1</b> ni <b>AVG</b> (Active Virtual Gateway, priority 150), <b>Router2</b> ni esa Standby AVG (priority 100) qiling. <code>round-robin</code> algoritmi yordamida AVG ARP so'rovlariga navbatma-navbat R1 va R2 ning Virtual MAC manzillarini tarqatishini tekshiring.</p>
+<div class="lbl">GLBP rollar va Virtual MAC taqsimoti</div>
+<div class="tw"><table><tr><th>Router</th><th>Jismoniy IP</th><th>AVG roli (Priority)</th><th>AVF roli (Forwarder)</th><th>Virtual MAC manzili</th></tr>
+<tr><td><b>Router1</b></td><td class="m">192.168.1.2</td><td><b>Active AVG</b> (<code>150</code>, <code>preempt</code>)</td><td><b>Active AVF #1</b></td><td class="m">0007.b400.0101</td></tr>
+<tr><td><b>Router2</b></td><td class="m">192.168.1.3</td><td><b>Standby AVG</b> (<code>100</code>)</td><td><b>Active AVF #2</b></td><td class="m">0007.b400.0102</td></tr></table></div>
+<div class="lbl">Talablar</div>
+<ul class="req">
+<li>PC0 va PC1 ikkalasida ham Default Gateway bir xil: <code>192.168.1.1</code>.</li>
+<li><code>arp -a</code> natijasida PC0 da <code>0007.b400.0101</code> (R1), PC1 da esa <code>0007.b400.0102</code> (R2) ko'rinadi.</li>
+<li><code>tracert 8.8.8.8</code> da bitta Default Gateway yozilganiga qaramay PC0 R1 dan, PC1 R2 dan chiqadi.</li>
+</ul>
+<a class="go-btn" href="#t3">Bajarish ketma-ketligiga o'tish →</a> <a class="go-btn res-go" href="#t3-natija">Natija oynasini ko'rish</a>
+</article>
+</div>
+</div></section>
+
+<!-- ==================== MA'LUMOTNOMA ==================== -->
+<section id="malumotnoma"><div class="wrap">
+<div class="eyebrow">Boshlashdan oldin</div><h2>Yagona topologiya va ulanishlar xaritasi</h2>
+<p class="intro">Barcha 3 ta topshiriq uchun quyidagi yagona topologiya ishlatiladi. Tashqi tarmoq (<code>8.8.8.8</code>) uchun oddiyroq bo'lishi uchun Server0 ga 2 ta NIC o'rniga bitta <b>Switch1</b> orqali <b>Router1</b>, <b>Router2</b> va <b>Server0</b> ni bog'laymiz (yoki Router1/Router2 da Loopback0 = <code>8.8.8.8</code> berish ham mumkin — quyida Switch1 orqali haqiqiy tashqi server ulanishi ko'rsatilgan).</p>
+<div class="tw" style="margin-top:14px"><table><tr><th>№</th><th>1-qurilma</th><th>Port</th><th>2-qurilma</th><th>Port</th><th>Kabel</th><th>Tarmoq</th></tr>
+<tr><td class="m">1</td><td><b>PC0</b></td><td class="m">Fa0</td><td><b>Switch0</b></td><td class="m">Fa0/1</td><td>Straight-Through</td><td class="m">192.168.1.0/24 (LAN)</td></tr>
+<tr><td class="m">2</td><td><b>PC1</b></td><td class="m">Fa0</td><td><b>Switch0</b></td><td class="m">Fa0/2</td><td>Straight-Through</td><td class="m">192.168.1.0/24 (LAN)</td></tr>
+<tr><td class="m">3</td><td><b>Router1</b></td><td class="m">Gig0/0</td><td><b>Switch0</b></td><td class="m">Gig0/1</td><td>Straight-Through</td><td class="m">192.168.1.2 /24</td></tr>
+<tr><td class="m">4</td><td><b>Router2</b></td><td class="m">Gig0/0</td><td><b>Switch0</b></td><td class="m">Gig0/2</td><td>Straight-Through</td><td class="m">192.168.1.3 /24</td></tr>
+<tr><td class="m">5</td><td><b>Router1</b></td><td class="m">Gig0/1</td><td><b>Switch1</b></td><td class="m">Fa0/1</td><td>Straight-Through</td><td class="m">8.8.8.1 /24 (WAN)</td></tr>
+<tr><td class="m">6</td><td><b>Router2</b></td><td class="m">Gig0/1</td><td><b>Switch1</b></td><td class="m">Fa0/2</td><td>Straight-Through</td><td class="m">8.8.8.2 /24 (WAN)</td></tr>
+<tr><td class="m">7</td><td><b>Server0</b></td><td class="m">Fa0</td><td><b>Switch1</b></td><td class="m">Fa0/3</td><td>Straight-Through</td><td class="m">8.8.8.8 /24 (GW: 8.8.8.1)</td></tr></table></div>
+<p class="hint"><b>Izoh:</b> Server0 da Default Gateway sifatida <code>8.8.8.1</code> (yoki WAN marshruti uchun Router0) ko'rsatilganda ICMP javobi qaytishi uchun Router1 va Router2 da NAT (<code>ip nat inside source list 1 interface gig0/1 overload</code>) yoqiladi — shunda Server0 qaysi routerdan kelganini bilib, javobni aynan o'sha routerga qaytaradi!</p>
+</div></section>
+
+<!-- ==================== 2-QISM: TOPSHIRIQ 1 (HSRP) ==================== -->
+<section class="exec" id="t1"><div class="wrap">
+<div class="eyebrow">2-qism · Topshiriq 1</div>
+<h2>HSRP Load Balancing (Multigroup HSRP)</h2>
+<p class="back"><a href="#t1-shart">← Topshiriq shartiga qaytish</a><a class="res-link" href="#t1-natija">Yakuniy natijani ko'rish ↓</a></p>
+<div class="progress" data-task="t1"><i></i><span></span></div>
+<ol class="steps">
+
+<li class="step"><div class="st-h"><span class="sn">1</span><h4>Qurilmalarni joylashtiring va ulang</h4></div><div class="st-b">
+<p>Ish maydoniga tepaga 1 ta <b>Server-PT</b> (<code>Server0</code>), ostiga 1 ta <b>Switch 2960</b> (<code>Switch1</code>), o'rtaga chapdan o'ngga 2 ta <b>Router 2911</b> (<code>Router1</code> va <code>Router2</code>), pastga 1 ta <b>Switch 2960</b> (<code>Switch0</code>) va 2 ta <b>PC</b> (<code>PC0</code>, <code>PC1</code>) qo'ying. Ma'lumotnomadagi jadval bo'yicha 7 ta <b>Straight-Through</b> kabelni ulang.</p></div>
+<label class="done"><input type="checkbox" data-task="t1" data-step="1"><span>1-qadam bajarildi</span></label></li>
+
+<li class="step"><div class="st-h"><span class="sn">2</span><h4>Router1 (Asosiy — Group 1 Active, Group 2 Standby) sozlang</h4></div><div class="st-b">
+<div class="where"><div class="where-l">Router1 → CLI</div>
+<p><code>Gig0/0</code> (LAN) va <code>Gig0/1</code> (WAN) interfeyslariga IP bering, <b>HSRP Group 1</b> (<code>priority 150</code> + <code>preempt</code>) va <b>Group 2</b> (<code>priority 100</code>) ni hamda NAT ni sozlang:</p></div>
+<div class="tw"><table><tr><th></th><th>Yozing, keyin Enter</th><th>Izoh</th></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">enable</td><td class="out">Router#</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">configure terminal</td><td class="out">Router(config)#</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">hostname Router1</td><td class="out">Router1(config)#</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">interface gigabitEthernet0/0</td><td class="out">LAN interfeysi</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">ip address 192.168.1.2 255.255.255.0</td><td class="out">R1 jismoniy IP</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">standby version 2</td><td class="out">HSRP v2</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">standby 1 ip 192.168.1.1</td><td class="out">1-guruh Virtual IP</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">standby 1 priority 150</td><td class="out">G1 da R1 asosiy (Active)</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">standby 1 preempt</td><td class="out">Qayta yoqilganda Active olish</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">standby 2 ip 192.168.1.254</td><td class="out">2-guruh Virtual IP</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">standby 2 priority 100</td><td class="out">G2 da R1 zaxira (Standby)</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">ip nat inside</td><td class="out">Ichki tarmoq</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">no shutdown</td><td class="out">Portni yoqish</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">exit</td><td class="out">Router1(config)#</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">interface gigabitEthernet0/1</td><td class="out">WAN interfeysi</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">ip address 8.8.8.1 255.255.255.0</td><td class="out">WAN IP</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">ip nat outside</td><td class="out">Tashqi tarmoq</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">no shutdown</td><td class="out">Portni yoqish</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">exit</td><td class="out">Router1(config)#</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">access-list 1 permit 192.168.1.0 0.0.0.255</td><td class="out">NAT ACL</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">ip nat inside source list 1 interface gig0/1 overload</td><td class="out">PAT yoqish</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">end</td><td class="out">Router1#</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">write memory</td><td class="out">[OK]</td></tr></table></div></div>
+<label class="done"><input type="checkbox" data-task="t1" data-step="1"><span>2-qadam bajarildi</span></label></li>
+
+<li class="step"><div class="st-h"><span class="sn">3</span><h4>Router2 (Zaxira / 2-guruh Active) sozlang</h4></div><div class="st-b">
+<div class="where"><div class="where-l">Router2 → CLI</div>
+<p>Router2 da aksincha: <b>Group 1</b> da <code>priority 100</code> (Standby), <b>Group 2</b> da esa <code>priority 150</code> + <code>preempt</code> (Active) qiling:</p></div>
+<div class="tw"><table><tr><th></th><th>Yozing, keyin Enter</th><th>Izoh</th></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">enable</td><td class="out">Router#</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">configure terminal</td><td class="out">Router(config)#</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">hostname Router2</td><td class="out">Router2(config)#</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">interface gigabitEthernet0/0</td><td class="out">LAN interfeysi</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">ip address 192.168.1.3 255.255.255.0</td><td class="out">R2 jismoniy IP</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">standby version 2</td><td class="out">HSRP v2</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">standby 1 ip 192.168.1.1</td><td class="out">1-guruh Virtual IP</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">standby 1 priority 100</td><td class="out">G1 da R2 zaxira (Standby)</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">standby 2 ip 192.168.1.254</td><td class="out">2-guruh Virtual IP</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">standby 2 priority 150</td><td class="out">G2 da R2 asosiy (Active)</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">standby 2 preempt</td><td class="out">Qayta yoqilganda Active olish</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">ip nat inside</td><td class="out">Ichki tarmoq</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">no shutdown</td><td class="out">Portni yoqish</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">exit</td><td class="out">Router2(config)#</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">interface gigabitEthernet0/1</td><td class="out">WAN interfeysi</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">ip address 8.8.8.2 255.255.255.0</td><td class="out">WAN IP</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">ip nat outside</td><td class="out">Tashqi tarmoq</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">no shutdown</td><td class="out">Portni yoqish</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">exit</td><td class="out">Router2(config)#</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">access-list 1 permit 192.168.1.0 0.0.0.255</td><td class="out">NAT ACL</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">ip nat inside source list 1 interface gig0/1 overload</td><td class="out">PAT yoqish</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">end</td><td class="out">Router2#</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">write memory</td><td class="out">[OK]</td></tr></table></div></div>
+<label class="done"><input type="checkbox" data-task="t1" data-step="1"><span>3-qadam bajarildi</span></label></li>
+
+<li class="step"><div class="st-h"><span class="sn">4</span><h4>PC0, PC1 va Server0 IP manzillarini kiriting</h4></div><div class="st-b">
+<p>Har bir qurilma → <b>Desktop → IP Configuration → Static</b>:</p>
+<div class="tw"><table><tr><th></th><th>Qurilma</th><th>IPv4 Address</th><th>Subnet Mask</th><th>Default Gateway</th></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td><b>PC0</b></td><td class="m">192.168.1.10</td><td class="m">255.255.255.0</td><td class="m">192.168.1.1 (Group 1 → Router1)</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td><b>PC1</b></td><td class="m">192.168.1.11</td><td class="m">255.255.255.0</td><td class="m">192.168.1.254 (Group 2 → Router2)</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td><b>Server0</b></td><td class="m">8.8.8.8</td><td class="m">255.255.255.0</td><td class="m">8.8.8.1</td></tr></table></div>
+<p class="hint"><kbd>Alt</kbd>+<kbd>D</kbd> ni 3 marta bosing — barcha 14 ta kabel uchi yashil bo'lsin.</p></div>
+<label class="done"><input type="checkbox" data-task="t1" data-step="1"><span>4-qadam bajarildi</span></label></li>
+
+<li class="step"><div class="st-h"><span class="sn">5</span><h4>Load Balancing va Failover (uzilish) sinovini o'tkazing</h4></div><div class="st-b">
+<div class="tw"><table><tr><th></th><th>Qayerda / Buyruq</th><th>Nima bo'lishi kerak</th></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">PC0: tracert 8.8.8.8</td><td>1-qadam <code>192.168.1.2</code> (<b>Router1</b>), 2-qadam <code>8.8.8.8</code></td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">PC1: tracert 8.8.8.8</td><td>1-qadam <code>192.168.1.3</code> (<b>Router2</b>), 2-qadam <code>8.8.8.8</code></td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">R1(config-if)# shutdown</td><td>Router1 <code>Gig0/0</code> ni o'chiring — Router2 darhol Group 1 ni ham o'ziga oladi!</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">PC0: tracert 8.8.8.8</td><td>Endi PC0 ham <code>192.168.1.3</code> (<b>Router2</b>) orqali <code>8.8.8.8</code> ga chiqadi!</td></tr>
+<tr><td><input type="checkbox" data-task="t1" aria-label="bajarildi"></td><td class="typed">R1(config-if)# no shutdown</td><td>Router1 qayta yoqilganda <code>preempt</code> sababli Group 1 Active rolini qaytarib oladi.</td></tr></table></div></div>
+<label class="done"><input type="checkbox" data-task="t1" data-step="1"><span>5-qadam bajarildi</span></label></li>
+</ol>
+
+<div class="result" id="t1-natija">
+<div class="res-top"><span class="res-badge">Natija</span><h3>HSRP Load Balancing yakuniy ko'rinishi</h3></div>
+<p>Ikkita HSRP guruhi orqali PC0 Router1 dan, PC1 esa Router2 dan foydalanmoqda. Biror router ishdan chiqsa, ikkinchisi ikkala guruhni ham o'z zimmasiga oladi.</p>
+<figure class="ptw" aria-label="Packet Tracer oynasi">
+<div class="ptw-title"><span class="ptw-logo"></span><span class="nm">Cisco Packet Tracer — fhrp_hsrp_loadbalance.pkt</span><span class="ptw-ctl">–▢✕</span></div>
+<div class="ptw-menu"><span>File</span><span>Edit</span><span>Options</span><span>View</span><span>Tools</span><span>Extensions</span><span>Window</span><span>Help</span></div>
+<div class="ptw-tabs"><span class="on">Logical</span><span>Physical</span><span class="xy">Root</span></div>
+<div class="ptw-canvas"><svg viewBox="0 0 760 390" role="img" aria-label="HSRP Load Balancing topologiyasi" font-family="Arial, Helvetica, sans-serif">
+<!-- Server0 & Switch1 -->
+<use href="#ic-server" x="350" y="14" width="60" height="44"/>
+<text x="418" y="30" font-size="12" font-weight="700" fill="#111">Server0 (Internet)</text>
+<text x="418" y="45" font-size="11.5" fill="#0b5aa8" font-family="Consolas,monospace">8.8.8.8</text>
+<line x1="380" y1="56" x2="380" y2="95" stroke="#111" stroke-width="1.6"/>
+<use href="#ic-switch" x="350" y="90" width="60" height="44"/>
+<text x="418" y="114" font-size="11.5" font-weight="700" fill="#111">Switch1 (WAN)</text>
+
+<!-- WAN links -->
+<line x1="360" y1="120" x2="210" y2="185" stroke="#111" stroke-width="1.6"/>
+<line x1="400" y1="120" x2="550" y2="185" stroke="#111" stroke-width="1.6"/>
+
+<!-- Router1 & Router2 -->
+<rect x="60" y="160" width="220" height="78" rx="8" fill="#0f3c68" fill-opacity=".08" stroke="#0f3c68" stroke-dasharray="5 3"/>
+<use href="#ic-router" x="170" y="168" width="60" height="44"/>
+<text x="68" y="182" font-size="12" font-weight="700" fill="#0f3c68">Router1 (.1.2)</text>
+<text x="68" y="198" font-size="10.5" fill="#1c7347" font-weight="700">G1: Active (.1.1)</text>
+<text x="68" y="213" font-size="10.5" fill="#586676">G2: Standby (.1.254)</text>
+
+<rect x="480" y="160" width="220" height="78" rx="8" fill="#b85a14" fill-opacity=".08" stroke="#b85a14" stroke-dasharray="5 3"/>
+<use href="#ic-router" x="530" y="168" width="60" height="44"/>
+<text x="692" y="182" font-size="12" font-weight="700" fill="#b85a14" text-anchor="end">Router2 (.1.3)</text>
+<text x="692" y="198" font-size="10.5" fill="#586676" text-anchor="end">G1: Standby (.1.1)</text>
+<text x="692" y="213" font-size="10.5" fill="#b85a14" font-weight="700" text-anchor="end">G2: Active (.1.254)</text>
+
+<!-- LAN links to Switch0 -->
+<line x1="210" y1="210" x2="365" y2="275" stroke="#1c7347" stroke-width="2"/>
+<line x1="550" y1="210" x2="395" y2="275" stroke="#b85a14" stroke-width="2"/>
+<use href="#ic-switch" x="350" y="262" width="60" height="44"/>
+<text x="418" y="286" font-size="12" font-weight="700" fill="#111">Switch0 (LAN)</text>
+
+<!-- PC0 & PC1 -->
+<line x1="365" y1="295" x2="200" y2="338" stroke="#1c7347" stroke-width="2"/>
+<line x1="395" y1="295" x2="560" y2="338" stroke="#b85a14" stroke-width="2"/>
+<use href="#ic-pc" x="170" y="325" width="60" height="44"/>
+<text x="162" y="346" font-size="12" font-weight="700" text-anchor="end">PC0 (.1.10)</text>
+<text x="162" y="361" font-size="11" fill="#1c7347" font-family="Consolas,monospace" text-anchor="end">GW: 192.168.1.1</text>
+
+<use href="#ic-pc" x="530" y="325" width="60" height="44"/>
+<text x="598" y="346" font-size="12" font-weight="700">PC1 (.1.11)</text>
+<text x="598" y="361" font-size="11" fill="#b85a14" font-family="Consolas,monospace">GW: 192.168.1.254</text>
+</svg></div>
+<div class="ptw-bot"><span class="time">Time: 00:08:20</span><span>⏯ ⏩</span><span class="mode"><span class="on">Realtime</span><span>Simulation</span></span><span class="st">● 14/14 kabel uchi yashil · MHSRP Active</span></div>
+</figure>
+
+<div class="lbl">Natijalar — tekshirish buyruqlari</div>
+<ol class="rs">
+<li><div class="rs-h"><span class="rn">1</span><b>Router1: show standby brief</b><span class="when">2- va 3-qadamdan keyin</span></div>
+<p class="rs-c">Group 1 da <code>Local</code> (Router1) Active, Group 2 da esa <code>192.168.1.3</code> (Router2) Active.</p>
+<div class="dw"><div class="dw-t">Router1<span class="x">✕</span></div>
+<div class="dw-tabs"><span>Physical</span><span>Config</span><span class="on">CLI</span><span>Attributes</span></div>
+<div class="dw-b cli"><div class="cli-h">IOS Command Line Interface</div><pre>Router1#show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State   Active          Standby         Virtual IP
+<mark>Gi0/0       1    150 P Active  local           192.168.1.3     192.168.1.1</mark>
+<mark>Gi0/0       2    100   Standby 192.168.1.3     local           192.168.1.254</mark>
+Router1#</pre><div class="cli-btn"><span>Copy</span><span>Paste</span></div></div></div></li>
+
+<li><div class="rs-h"><span class="rn">2</span><b>PC0 va PC1 dan tracert 8.8.8.8 (Yuklama taqsimlanishi)</b><span class="when">5-qadam</span></div>
+<div class="dw"><div class="dw-t">PC0 va PC1 Command Prompt<span class="x">✕</span></div>
+<div class="dw-b"><div class="sub cmd"><div class="sub-t">Command Prompt<span class="x">X</span></div><pre><span class="p">PC0&gt;</span>tracert 8.8.8.8
+  1   0 ms      0 ms      0 ms      <span class="ok">192.168.1.2</span>   <span class="p">&lt;-- Router1 orqali!</span>
+  2   0 ms      0 ms      0 ms      <span class="ok">8.8.8.8</span>
+
+<span class="p">PC1&gt;</span>tracert 8.8.8.8
+  1   0 ms      0 ms      0 ms      <span class="hi">192.168.1.3</span>   <span class="p">&lt;-- Router2 orqali!</span>
+  2   0 ms      0 ms      0 ms      <span class="ok">8.8.8.8</span></pre></div></div></div></li>
+</ol>
+</div>
+</div></section>
+
+<!-- ==================== 2-QISM: TOPSHIRIQ 2 (VRRP) ==================== -->
+<section class="exec" id="t2"><div class="wrap">
+<div class="eyebrow">2-qism · Topshiriq 2</div>
+<h2>VRRP Load Balancing (Multigroup VRRP)</h2>
+<p class="back"><a href="#t2-shart">← Topshiriq shartiga qaytish</a><a class="res-link" href="#t2-natija">Yakuniy natijani ko'rish ↓</a></p>
+<div class="progress" data-task="t2"><i></i><span></span></div>
+<ol class="steps">
+
+<li class="step"><div class="st-h"><span class="sn">1</span><h4>Router1 (VRID 1 Master, VRID 2 Backup) sozlang</h4></div><div class="st-b">
+<p>Avvalgi HSRP buyruqlarini olib tashlab (<code>no standby 1</code>, <code>no standby 2</code>), o'rniga ochiq standart <b>VRRP</b> buyruqlarini kiriting (WAN va NAT sozlamalari o'zgarishsiz qoladi):</p>
+<div class="tw"><table><tr><th></th><th>Yozing, keyin Enter</th><th>Izoh</th></tr>
+<tr><td><input type="checkbox" data-task="t2" aria-label="bajarildi"></td><td class="typed">interface gigabitEthernet0/0</td><td class="out">LAN interfeysi</td></tr>
+<tr><td><input type="checkbox" data-task="t2" aria-label="bajarildi"></td><td class="typed">no standby 1</td><td class="out">Eski HSRP G1 ni o'chirish</td></tr>
+<tr><td><input type="checkbox" data-task="t2" aria-label="bajarildi"></td><td class="typed">no standby 2</td><td class="out">Eski HSRP G2 ni o'chirish</td></tr>
+<tr><td><input type="checkbox" data-task="t2" aria-label="bajarildi"></td><td class="typed">vrrp 1 ip 192.168.1.1</td><td class="out">VRID 1 Virtual IP</td></tr>
+<tr><td><input type="checkbox" data-task="t2" aria-label="bajarildi"></td><td class="typed">vrrp 1 priority 150</td><td class="out">VRID 1 da R1 Master (preempt avtomatik)</td></tr>
+<tr><td><input type="checkbox" data-task="t2" aria-label="bajarildi"></td><td class="typed">vrrp 2 ip 192.168.1.254</td><td class="out">VRID 2 Virtual IP</td></tr>
+<tr><td><input type="checkbox" data-task="t2" aria-label="bajarildi"></td><td class="typed">vrrp 2 priority 100</td><td class="out">VRID 2 da R1 Backup</td></tr>
+<tr><td><input type="checkbox" data-task="t2" aria-label="bajarildi"></td><td class="typed">end</td><td class="out">Router1#</td></tr></table></div></div>
+<label class="done"><input type="checkbox" data-task="t2" data-step="1"><span>1-qadam bajarildi</span></label></li>
+
+<li class="step"><div class="st-h"><span class="sn">2</span><h4>Router2 (VRID 1 Backup, VRID 2 Master) sozlang</h4></div><div class="st-b">
+<div class="tw"><table><tr><th></th><th>Yozing, keyin Enter</th><th>Izoh</th></tr>
+<tr><td><input type="checkbox" data-task="t2" aria-label="bajarildi"></td><td class="typed">interface gigabitEthernet0/0</td><td class="out">LAN interfeysi</td></tr>
+<tr><td><input type="checkbox" data-task="t2" aria-label="bajarildi"></td><td class="typed">no standby 1</td><td class="out">Eski HSRP G1 ni o'chirish</td></tr>
+<tr><td><input type="checkbox" data-task="t2" aria-label="bajarildi"></td><td class="typed">no standby 2</td><td class="out">Eski HSRP G2 ni o'chirish</td></tr>
+<tr><td><input type="checkbox" data-task="t2" aria-label="bajarildi"></td><td class="typed">vrrp 1 ip 192.168.1.1</td><td class="out">VRID 1 Virtual IP</td></tr>
+<tr><td><input type="checkbox" data-task="t2" aria-label="bajarildi"></td><td class="typed">vrrp 1 priority 100</td><td class="out">VRID 1 da R2 Backup</td></tr>
+<tr><td><input type="checkbox" data-task="t2" aria-label="bajarildi"></td><td class="typed">vrrp 2 ip 192.168.1.254</td><td class="out">VRID 2 Virtual IP</td></tr>
+<tr><td><input type="checkbox" data-task="t2" aria-label="bajarildi"></td><td class="typed">vrrp 2 priority 150</td><td class="out">VRID 2 da R2 Master</td></tr>
+<tr><td><input type="checkbox" data-task="t2" aria-label="bajarildi"></td><td class="typed">end</td><td class="out">Router2#</td></tr></table></div>
+<p class="hint">E'tibor bering: VRRP da <code>preempt</code> standart holatda yoqiq bo'lgani uchun alohida <code>vrrp 1 preempt</code> yozish shart emas.</p></div>
+<label class="done"><input type="checkbox" data-task="t2" data-step="1"><span>2-qadam bajarildi</span></label></li>
+</ol>
+
+<div class="result" id="t2-natija">
+<div class="res-top"><span class="res-badge">Natija</span><h3>VRRP Load Balancing tekshirish natijasi</h3></div>
+<ol class="rs">
+<li><div class="rs-h"><span class="rn">1</span><b>Router1: show vrrp brief</b><span class="when">2-qadamdan keyin</span></div>
+<p class="rs-c">VRID 1 da R1 <code>Master</code>, VRID 2 da esa R2 (<code>192.168.1.3</code>) <code>Master</code> holatida.</p>
+<div class="dw"><div class="dw-t">Router1<span class="x">✕</span></div>
+<div class="dw-tabs"><span>Physical</span><span>Config</span><span class="on">CLI</span><span>Attributes</span></div>
+<div class="dw-b cli"><div class="cli-h">IOS Command Line Interface</div><pre>Router1#show vrrp brief
+Interface          Grp Pri Time  Own Pre State   Master addr     Group addr
+<mark>Gi0/0              1   150 3414       Y  Master  192.168.1.2     192.168.1.1</mark>
+<mark>Gi0/0              2   100 3609       Y  Backup  192.168.1.3     192.168.1.254</mark>
+Router1#</pre><div class="cli-btn"><span>Copy</span><span>Paste</span></div></div></div></li>
+</ol>
+</div>
+</div></section>
+
+<!-- ==================== 2-QISM: TOPSHIRIQ 3 (GLBP) ==================== -->
+<section class="exec" id="t3"><div class="wrap">
+<div class="eyebrow">2-qism · Topshiriq 3</div>
+<h2>GLBP Load Balancing (Bitta Virtual IP, Round-Robin)</h2>
+<p class="back"><a href="#t3-shart">← Topshiriq shartiga qaytish</a><a class="res-link" href="#t3-natija">Yakuniy natijani ko'rish ↓</a></p>
+<div class="progress" data-task="t3"><i></i><span></span></div>
+<ol class="steps">
+
+<li class="step"><div class="st-h"><span class="sn">1</span><h4>Router1 (AVG — Active Virtual Gateway) sozlang</h4></div><div class="st-b">
+<p>Endi 2 ta Virtual IP o'rniga bitta <code>192.168.1.1</code> manzili bilan <b>GLBP Group 1</b> ni yoqing:</p>
+<div class="tw"><table><tr><th></th><th>Yozing, keyin Enter</th><th>Izoh</th></tr>
+<tr><td><input type="checkbox" data-task="t3" aria-label="bajarildi"></td><td class="typed">interface gigabitEthernet0/0</td><td class="out">LAN interfeysi</td></tr>
+<tr><td><input type="checkbox" data-task="t3" aria-label="bajarildi"></td><td class="typed">no vrrp 1</td><td class="out">Eski VRRP 1 ni o'chirish</td></tr>
+<tr><td><input type="checkbox" data-task="t3" aria-label="bajarildi"></td><td class="typed">no vrrp 2</td><td class="out">Eski VRRP 2 ni o'chirish</td></tr>
+<tr><td><input type="checkbox" data-task="t3" aria-label="bajarildi"></td><td class="typed">glbp 1 ip 192.168.1.1</td><td class="out">Yagona Virtual IP</td></tr>
+<tr><td><input type="checkbox" data-task="t3" aria-label="bajarildi"></td><td class="typed">glbp 1 priority 150</td><td class="out">R1 — Active AVG</td></tr>
+<tr><td><input type="checkbox" data-task="t3" aria-label="bajarildi"></td><td class="typed">glbp 1 preempt</td><td class="out">AVG rolini qaytarib olish</td></tr>
+<tr><td><input type="checkbox" data-task="t3" aria-label="bajarildi"></td><td class="typed">glbp 1 load-balancing round-robin</td><td class="out">ARP javoblarini navbatma-navbat berish</td></tr>
+<tr><td><input type="checkbox" data-task="t3" aria-label="bajarildi"></td><td class="typed">end</td><td class="out">Router1#</td></tr></table></div></div>
+<label class="done"><input type="checkbox" data-task="t3" data-step="1"><span>1-qadam bajarildi</span></label></li>
+
+<li class="step"><div class="st-h"><span class="sn">2</span><h4>Router2 (Standby AVG + Active AVF #2) sozlang</h4></div><div class="st-b">
+<div class="tw"><table><tr><th></th><th>Yozing, keyin Enter</th><th>Izoh</th></tr>
+<tr><td><input type="checkbox" data-task="t3" aria-label="bajarildi"></td><td class="typed">interface gigabitEthernet0/0</td><td class="out">LAN interfeysi</td></tr>
+<tr><td><input type="checkbox" data-task="t3" aria-label="bajarildi"></td><td class="typed">no vrrp 1</td><td class="out">Eski VRRP 1 ni o'chirish</td></tr>
+<tr><td><input type="checkbox" data-task="t3" aria-label="bajarildi"></td><td class="typed">no vrrp 2</td><td class="out">Eski VRRP 2 ni o'chirish</td></tr>
+<tr><td><input type="checkbox" data-task="t3" aria-label="bajarildi"></td><td class="typed">glbp 1 ip 192.168.1.1</td><td class="out">Yagona Virtual IP</td></tr>
+<tr><td><input type="checkbox" data-task="t3" aria-label="bajarildi"></td><td class="typed">glbp 1 priority 100</td><td class="out">R2 — Standby AVG, lekin Active AVF #2!</td></tr>
+<tr><td><input type="checkbox" data-task="t3" aria-label="bajarildi"></td><td class="typed">glbp 1 load-balancing round-robin</td><td class="out">Yuklama taqsimlash rejimi</td></tr>
+<tr><td><input type="checkbox" data-task="t3" aria-label="bajarildi"></td><td class="typed">end</td><td class="out">Router2#</td></tr></table></div></div>
+<label class="done"><input type="checkbox" data-task="t3" data-step="1"><span>2-qadam bajarildi</span></label></li>
+
+<li class="step"><div class="st-h"><span class="sn">3</span><h4>PC1 Default Gateway ni 192.168.1.1 ga o'zgartiring va ARP ni tekshiring</h4></div><div class="st-b">
+<p>Endi ikkala kompyuterda ham Default Gateway bir xil — <code>192.168.1.1</code> bo'lsin:</p>
+<div class="tw"><table><tr><th></th><th>Qurilma</th><th>IPv4 Address</th><th>Default Gateway</th><th>ARP jadvalidagi Virtual MAC</th></tr>
+<tr><td><input type="checkbox" data-task="t3" aria-label="bajarildi"></td><td><b>PC0</b></td><td class="m">192.168.1.10</td><td class="m">192.168.1.1</td><td class="m">0007.b400.0101 (Router1 — AVF 1)</td></tr>
+<tr><td><input type="checkbox" data-task="t3" aria-label="bajarildi"></td><td><b>PC1</b></td><td class="m">192.168.1.11</td><td class="m">192.168.1.1</td><td class="m">0007.b400.0102 (Router2 — AVF 2)</td></tr></table></div></div>
+<label class="done"><input type="checkbox" data-task="t3" data-step="1"><span>3-qadam bajarildi</span></label></li>
+</ol>
+
+<div class="result" id="t3-natija">
+<div class="res-top"><span class="res-badge">Natija</span><h3>GLBP Load Balancing tekshirish natijalari</h3></div>
+<ol class="rs">
+<li><div class="rs-h"><span class="rn">1</span><b>Router1: show glbp brief</b><span class="when">2-qadamdan keyin</span></div>
+<p class="rs-c">Router1 <b>AVG</b> (<code>Active</code>) va <b>Fwd 1</b> (<code>Active</code>), Router2 esa <b>Fwd 2</b> (<code>Active</code>) — ikkala router bir vaqtning o'zida paket uzatmoqda!</p>
+<div class="dw"><div class="dw-t">Router1<span class="x">✕</span></div>
+<div class="dw-tabs"><span>Physical</span><span>Config</span><span class="on">CLI</span><span>Attributes</span></div>
+<div class="dw-b cli"><div class="cli-h">IOS Command Line Interface</div><pre>Router1#show glbp brief
+Interface   Grp  Fwd Pri State    Address         Active router   Standby router
+Gi0/0       1    -   150 Active   192.168.1.1     local           192.168.1.3
+<mark>Gi0/0       1    1   -   Active   0007.b400.0101  local           -</mark>
+<mark>Gi0/0       1    2   -   Listen   0007.b400.0102  192.168.1.3     -</mark>
+Router1#</pre><div class="cli-btn"><span>Copy</span><span>Paste</span></div></div></div></li>
+
+<li><div class="rs-h"><span class="rn">2</span><b>PC0 va PC1: arp -a (Bitta VIP, ikki xil Virtual MAC)</b><span class="when">3-qadam</span></div>
+<div class="dw"><div class="dw-t">PC0 va PC1 Command Prompt<span class="x">✕</span></div>
+<div class="dw-b"><div class="sub cmd"><div class="sub-t">Command Prompt<span class="x">X</span></div><pre><span class="p">PC0&gt;</span>arp -a
+  Internet Address      Physical Address      Type
+  192.168.1.1           <span class="ok">0007.b400.0101</span>        dynamic   <span class="p">&lt;-- Router1 VMAC</span>
+
+<span class="p">PC1&gt;</span>arp -a
+  Internet Address      Physical Address      Type
+  192.168.1.1           <span class="hi">0007.b400.0102</span>        dynamic   <span class="p">&lt;-- Router2 VMAC</span></pre></div></div></div></li>
+</ol>
+</div>
+</div></section>
+</main>
+
+<footer><div class="wrap">Biror qadam yoki buyruq bo'yicha savol tug'ilsa, topshiriq va qadam raqamini yozib yuboring.</div></footer>
+
+<script>
+(function(){
+ var KEY="pt-topshiriqlar-fhrp-v1",st={};
+ try{st=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){st={}}
+ var ids=["t1","t2","t3"];
+ ids.forEach(function(t){
+   document.querySelectorAll('#'+t+' input[type=checkbox]').forEach(function(i,n){
+     i.dataset.key=t+"-"+n; if(st[i.dataset.key])i.checked=true;
+     i.addEventListener("change",function(){st[i.dataset.key]=i.checked;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}refresh()});
+   });
+ });
+ function refresh(){
+   ids.forEach(function(t){
+     var steps=document.querySelectorAll('#'+t+' .done input'),n=0;
+     steps.forEach(function(i){if(i.checked)n++});
+     var a=document.querySelector('nav a[data-task="'+t+'"]');
+     if(a){a.querySelector('.c').textContent=n+"/"+steps.length;a.classList.toggle("ok",n===steps.length&&n>0)}
+     var p=document.querySelector('.progress[data-task="'+t+'"]');
+     if(p){p.querySelector('i').style.width=(steps.length?Math.round(n/steps.length*100):0)+"%";p.querySelector('span').textContent=n+" / "+steps.length+" qadam"}
+     document.querySelectorAll('#'+t+' .step').forEach(function(li){var c=li.querySelector('.done input');li.classList.toggle('is-done',!!(c&&c.checked))});
+   });
+ }
+ refresh();
+})();
+</script>
+</body></html>
